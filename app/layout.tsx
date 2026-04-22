@@ -6,6 +6,7 @@ import "./globals.css";
 import HeaderWrapper from "@/components/layout/header-wrapper";
 import { ClerkProvider } from "@clerk/nextjs";
 import { cn } from "@/lib/utils";
+import Footer from "@/components/layout/footer";
 const playfairDisplayHeading = Playfair_Display({subsets:['latin'],variable:'--font-heading'});
 
 const notoSans = Noto_Sans({subsets:['latin'],variable:'--font-sans'});
@@ -35,6 +36,7 @@ export default function RootLayout({
           <HeaderWrapper />
           <main className="flex-1">
             {children}
+            <Footer />
           </main>
         </body>
       </html>
