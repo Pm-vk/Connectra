@@ -1,59 +1,99 @@
 "use client";
 import { Button } from "@/components/ui/button";
 import { UserButton, useUser } from "@clerk/nextjs";
-import { MessageCircleIcon, TrophyIcon, UsersIcon } from "lucide-react";
+import { MessageCircleIcon, SparklesIcon, TrophyIcon, UsersIcon, LayoutDashboardIcon } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "../ui/badge";
+import { usePathname } from "next/navigation";
 
 export default function Header({ isPro }: { isPro: boolean }) {
   const { isSignedIn } = useUser();
+  const pathname = usePathname();
+
+  const isHome = pathname === "/";
 
   return (
-    <header className="fixed top-0 flex w-full justify-center">
-      <div className="layout-container w-full max-w-7xl">
-        <div className="flex items-center gap-8">
-          <Link href="/" className="group flex items-center gap-2 transition-opacity hover:opacity-90">
-            <span className="font-heading text-2xl font-bold tracking-tight text-foreground">
+    <header className="fixed top-0 left-0 right-0 z-50 flex justify-center p-4 h-20 transition-all duration-300">
+      <div className="layout-container w-full max-w-7xl bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl px-6 shadow-2xl flex items-center justify-between">
+        <div className="flex items-center gap-10">
+          <Link href="/" className="group flex items-center gap-2.5 transition-all hover:scale-105 active:scale-95">
+            <div className="size-9 bg-primary/20 rounded-xl flex items-center justify-center border border-primary/30 shadow-lg shadow-primary/10">
+              <SparklesIcon className="size-5 text-primary" />
+            </div>
+            <span className="font-heading text-2xl font-black tracking-tighter gradient-text">
               Connectra
             </span>
           </Link>
 
           {isSignedIn && (
-            <nav className="hidden md:flex items-center gap-1">
+            <nav className="hidden lg:flex items-center gap-2">
               <Link href="/dashboard">
-                <Button variant={"ghost"} size={"sm"} className="text-muted-foreground hover:text-foreground">
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  className={`h-9 px-4 rounded-lg font-bold transition-all ${
+                    pathname === "/dashboard" 
+                    ? "bg-primary text-black shadow-lg shadow-primary/10" 
+                    : "text-muted-foreground hover:text-foreground hover:bg-white/5"
+                  }`}
+                >
+                  <LayoutDashboardIcon className="size-4 mr-2" />
                   Dashboard
                 </Button>
               </Link>
               <Link href="/communities">
-                <Button variant={"ghost"} size={"sm"} className="text-muted-foreground hover:text-foreground gap-2">
-                  <UsersIcon className="size-4 text-primary/70" />
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  className={`h-9 px-4 rounded-lg font-bold transition-all ${
+                    pathname.startsWith("/communities") 
+                    ? "bg-primary text-black shadow-lg shadow-primary/10" 
+                    : "text-muted-foreground hover:text-foreground hover:bg-white/5"
+                  }`}
+                >
+                  <UsersIcon className="size-4 mr-2" />
                   Communities
                 </Button>
               </Link>
               <Link href="/chat">
-                <Button variant={"ghost"} size={"sm"} className="text-muted-foreground hover:text-foreground gap-2">
-                  <MessageCircleIcon className="size-4 text-primary/70" />
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  className={`h-9 px-4 rounded-lg font-bold transition-all ${
+                    pathname.startsWith("/chat") 
+                    ? "bg-primary text-black shadow-lg shadow-primary/10" 
+                    : "text-muted-foreground hover:text-foreground hover:bg-white/5"
+                  }`}
+                >
+                  <MessageCircleIcon className="size-4 mr-2" />
                   Chat
                 </Button>
               </Link>
             </nav>
           )}
         </div>
-        <div className="flex items-center gap-4">
+
+        <div className="flex items-center gap-6">
           {isSignedIn ? (
-            <div className="flex items-center gap-4">
-              {isPro ? (
-                <Badge className="flex items-center gap-1.5 bg-primary/10 text-primary border-primary/20 hover:bg-primary/20" variant="outline">
-                  <TrophyIcon className="size-3" /> <span className="text-[11px] font-bold uppercase tracking-wider">Pro Member</span>
-                </Badge>
-              ) : (
-                <Badge variant="secondary" className="bg-muted/50 text-[10px] font-bold uppercase tracking-wider">Free Tier</Badge>
-              )}
+            <div className="flex items-center gap-5">
+              <div className="hidden sm:flex items-center">
+                {isPro ? (
+                  <Badge className="h-7 px-3 bg-primary/10 text-primary border-primary/30 shadow-sm animate-pulse" variant="outline">
+                    <TrophyIcon className="size-3 mr-1.5" /> 
+                    <span className="text-[10px] font-black uppercase tracking-widest">Pro Member</span>
+                  </Badge>
+                ) : (
+                  <Link href="/">
+                    <Badge variant="secondary" className="h-7 px-3 bg-white/5 text-muted-foreground border-white/10 hover:bg-white/10 transition-colors text-[10px] font-black uppercase tracking-widest">
+                      Free Tier
+                    </Badge>
+                  </Link>
+                )}
+              </div>
               <UserButton
                 appearance={{
                   elements: {
-                    avatarBox: "size-9 ring-2 ring-primary/10 hover:ring-primary/30 transition-all",
+                    avatarBox: "size-9 ring-2 ring-primary/20 hover:ring-primary/50 transition-all shadow-lg",
                   },
                 }}
               />
@@ -61,12 +101,12 @@ export default function Header({ isPro }: { isPro: boolean }) {
           ) : (
             <div className="flex items-center gap-3">
               <Link href="/sign-in">
-                <Button variant="ghost" size={"sm"} className="font-medium">
+                <Button variant="ghost" size="sm" className="font-bold text-muted-foreground hover:text-foreground h-9 px-5">
                   Log in
                 </Button>
               </Link>
               <Link href="/sign-up">
-                <Button size="sm" className="font-semibold shadow-sm hover:shadow-md transition-all">
+                <Button size="sm" className="hero-button-primary bg-primary text-black font-black h-9 px-6 rounded-xl shadow-xl shadow-primary/10 transition-all hover:scale-105 active:scale-95 leading-none">
                   Get Started
                 </Button>
               </Link>
