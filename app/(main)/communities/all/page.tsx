@@ -107,7 +107,7 @@ export default function AllCommunitiesPage() {
                     className={`w-full h-11 font-bold transition-all ${
                       joined 
                       ? "bg-white/10 text-muted-foreground border-white/5 cursor-default" 
-                      : joinedCommunityMutation.isPending 
+                      : joinCommunityMutation.isPending 
                         ? "animate-pulse" 
                         : "hero-button-primary bg-primary text-black"
                     }`}
