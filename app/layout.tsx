@@ -1,5 +1,5 @@
 import { ClerkProvider } from "@clerk/nextjs";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Outfit } from "next/font/google";
 import "./globals.css";
 import HeaderWrapper from "@/components/layout/header-wrapper";
@@ -18,6 +18,12 @@ export const metadata: Metadata = {
     "Meetsy is a ai learning platform to connect with other learners in the community",
 };
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -26,7 +32,7 @@ export default function RootLayout({
   return (
     <ClerkProvider>
       <html lang="en" suppressHydrationWarning>
-        <body className={`${outfitFont.className} antialiased min-h-screen flex flex-col`}>
+        <body className={`${outfitFont.className} antialiased min-h-screen flex flex-col overflow-x-hidden`}>
           <QueryProvider>
             <Toaster position="top-center" richColors />
             <HeaderWrapper />

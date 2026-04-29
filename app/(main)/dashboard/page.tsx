@@ -59,43 +59,52 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="page-wrapper max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-      <MotionDiv 
+    /* ─── Page wrapper: full-width on mobile, centred + padded on larger screens ─── */
+    <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6 sm:space-y-10">
+
+      {/* ── Hero heading ── */}
+      <MotionDiv
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="flex flex-col md:flex-row md:items-end justify-between gap-4"
+        className="flex flex-col gap-1"
       >
-        <div>
-          <h1 className="page-heading gradient-text text-4xl md:text-5xl lg:text-3xl mb-2">Dashboard</h1>
-          <p className="text-muted-foreground text-lg">
-            Welcome back, <span className="text-foreground font-semibold">{user?.firstName || "Explorer"}</span>! Ready to grow today?
-          </p>
-        </div>
+        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight gradient-text">
+          Dashboard
+        </h1>
+        <p className="text-sm sm:text-base text-muted-foreground">
+          Welcome back,{" "}
+          <span className="text-foreground font-semibold">
+            {user?.firstName || "Explorer"}
+          </span>! Ready to grow today?
+        </p>
       </MotionDiv>
 
-      <MotionDiv 
+      {/* ── Pending-match banner ── */}
+      <MotionDiv
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ delay: 0.1 }}
       >
         {pendingMatchesData.length > 0 && (
-          <Card className="border-primary/20 bg-primary/5 backdrop-blur-sm shadow-xl relative overflow-hidden group">
-            <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-              <SparklesIcon className="size-24 -rotate-12" />
+          <Card className="border-primary/20 bg-primary/5 shadow-xl relative overflow-hidden group">
+            {/* decorative sparkle – hidden on very small screens */}
+            <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity hidden sm:block">
+              <SparklesIcon className="size-20 -rotate-12" />
             </div>
-            <CardHeader>
-              <CardTitle className="text-2xl flex items-center gap-2">
-                <span className="animate-bounce">🎉</span> 
+            <CardHeader className="p-4 sm:p-6">
+              <CardTitle className="text-lg sm:text-2xl flex items-center gap-2">
+                <span className="animate-bounce">🎉</span>
                 You have {pendingMatchesData.length} new{" "}
                 {pendingMatchesData.length === 1 ? "match" : "matches"}!
               </CardTitle>
-              <CardDescription className="text-base text-muted-foreground">
+              <CardDescription className="text-sm sm:text-base text-muted-foreground">
                 These learners share your goals. Connect and accelerate your group wisdom.
               </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="px-4 pb-4 sm:px-6 sm:pb-6">
               <Link href="/chat">
-                <Button className="hero-button-primary bg-primary text-black font-bold h-11 px-8">
+                {/* full-width button on mobile, auto on larger */}
+                <Button className="hero-button-primary bg-primary text-black font-bold h-11 w-full sm:w-auto px-6 sm:px-8">
                   Review Potential Partners
                 </Button>
               </Link>
@@ -104,54 +113,68 @@ export default function DashboardPage() {
         )}
       </MotionDiv>
 
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-        <StatsCard title="Communities" value={userCommunities?.length || 0} index={0} />
-        <StatsCard title="Learning Goals" value={learningGoals?.length || 0} index={1} />
-        <StatsCard title="Active Matches" value={activeMatchesData.length} index={2} />
-        <StatsCard title="Pending Matches" value={pendingMatchesData.length} index={3} />
+      {/* ── Stats grid: 2 cols on mobile, 4 on large ── */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+        <StatsCard title="Communities"    value={userCommunities?.length || 0} index={0} />
+        <StatsCard title="Learning Goals" value={learningGoals?.length || 0}   index={1} />
+        <StatsCard title="Active Matches" value={activeMatchesData.length}      index={2} />
+        <StatsCard title="Pending"        value={pendingMatchesData.length}     index={3} />
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-2">
+      {/* ── Two-column section: stacks on mobile, side-by-side on large ── */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-8">
+
+        {/* Active Partners card */}
         <MotionDiv initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 }}>
-          <Card className="glass-card h-full border-white/5 shadow-2xl">
-            <CardHeader className="flex flex-row items-center justify-between border-b border-white/5 pb-4">
-              <div className="space-y-1">
-                <CardTitle className="text-xl flex items-center gap-2">
-                  <div className="p-2 bg-primary/10 rounded-lg">
-                    <MessageCircleIcon className="size-5 text-primary" />
+          <Card className="h-full border shadow-lg bg-card">
+            <CardHeader className="flex flex-row items-center justify-between border-b pb-4 p-4 sm:p-6">
+              <div className="space-y-1 min-w-0 flex-1">
+                <CardTitle className="text-base sm:text-xl flex items-center gap-2">
+                  <div className="p-1.5 sm:p-2 bg-primary/10 rounded-lg shrink-0">
+                    <MessageCircleIcon className="size-4 sm:size-5 text-primary" />
                   </div>
                   Active Partners
                 </CardTitle>
-                <CardDescription>Peers you are actively learning with</CardDescription>
+                <CardDescription className="text-xs sm:text-sm">
+                  Peers you are actively learning with
+                </CardDescription>
               </div>
               <Link href="/chat">
-                <Button variant="ghost" size="sm" className="hover:bg-primary/10 hover:text-primary">View All</Button>
+                <Button variant="ghost" size="sm" className="hover:bg-primary/10 hover:text-primary text-xs sm:text-sm shrink-0 ml-2">
+                  View All
+                </Button>
               </Link>
             </CardHeader>
-            <CardContent className="pt-6">
-              <div className="flex flex-col gap-4">
+            <CardContent className="p-4 sm:p-6 pt-4 sm:pt-6">
+              <div className="flex flex-col gap-3">
                 {activeMatchesData.length === 0 ? (
-                  <div className="text-center py-12 px-4 border-2 border-dashed border-white/5 rounded-2xl">
-                    <p className="text-muted-foreground italic mb-4">No active learning circles yet.</p>
+                  <div className="text-center py-8 px-4 border-2 border-dashed border-border rounded-2xl">
+                    <p className="text-muted-foreground italic mb-4 text-sm">
+                      No active learning circles yet.
+                    </p>
                     <Link href="/communities">
-                      <Button variant="outline" className="hero-button-outline">Find a Community</Button>
+                      <Button variant="outline" className="w-full sm:w-auto">
+                        Find a Community
+                      </Button>
                     </Link>
                   </div>
                 ) : (
                   activeMatchesData.map((match) => (
                     <Link href={`/chat/${match.id}`} key={match.id} className="group">
-                      <Card className="bg-white/5 hover:bg-white/10 transition-all duration-300 border-white/5 shadow-lg group-hover:shadow-primary/5 group-hover:-translate-y-1 overflow-hidden">
-                        <CardContent className="p-4">
-                          <div className="flex items-center gap-4">
+                      <Card className="bg-muted/30 hover:bg-muted/60 transition-all duration-300 border shadow-sm group-hover:-translate-y-0.5">
+                        <CardContent className="p-3 sm:p-4">
+                          <div className="flex items-center gap-3">
                             <UserAvatar
                               name={match.partner.name}
                               imageUrl={match.partner.imageUrl || undefined}
                               size="default"
-                              className="ring-2 ring-primary/20 ring-offset-2 ring-offset-background group-hover:ring-primary/50 transition-all"
+                              className="ring-2 ring-primary/20 shrink-0"
                             />
                             <div className="flex-1 min-w-0">
-                              <p className="font-bold text-foreground group-hover:text-primary transition-colors truncate">{match.partner.name}</p>
-                              <p className="text-xs text-muted-foreground font-medium truncate mt-0.5">
+                              <p className="font-bold text-sm text-foreground group-hover:text-primary transition-colors truncate">
+                                {match.partner.name}
+                              </p>
+                              <p className="text-xs text-muted-foreground truncate mt-0.5">
                                 {match.partnerGoals?.map(g => g.title).join(", ") || "Exploring broad topics"}
                               </p>
                             </div>
@@ -166,38 +189,51 @@ export default function DashboardPage() {
           </Card>
         </MotionDiv>
 
+        {/* My Communities card */}
         <MotionDiv initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.3 }}>
-          <Card className="glass-card h-full border-white/5 shadow-2xl">
-            <CardHeader className="flex flex-row items-center justify-between border-b border-white/5 pb-4">
-              <div className="space-y-1">
-                <CardTitle className="text-xl flex items-center gap-2">
-                  <div className="p-2 bg-primary/10 rounded-lg">
-                    <UsersIcon className="size-5 text-primary" />
+          <Card className="h-full border shadow-lg bg-card">
+            <CardHeader className="flex flex-row items-center justify-between border-b pb-4 p-4 sm:p-6">
+              <div className="space-y-1 min-w-0 flex-1">
+                <CardTitle className="text-base sm:text-xl flex items-center gap-2">
+                  <div className="p-1.5 sm:p-2 bg-primary/10 rounded-lg shrink-0">
+                    <UsersIcon className="size-4 sm:size-5 text-primary" />
                   </div>
                   My Communities
                 </CardTitle>
-                <CardDescription>Academic & skill-based ecosystems</CardDescription>
+                <CardDescription className="text-xs sm:text-sm">
+                  Academic &amp; skill-based ecosystems
+                </CardDescription>
               </div>
               <Link href="/communities">
-                <Button variant="ghost" size="sm" className="hover:bg-primary/10 hover:text-primary">Manage</Button>
+                <Button variant="ghost" size="sm" className="hover:bg-primary/10 hover:text-primary text-xs sm:text-sm shrink-0 ml-2">
+                  Manage
+                </Button>
               </Link>
             </CardHeader>
-            <CardContent className="pt-6">
-              <div className="space-y-4">
+            <CardContent className="p-4 sm:p-6 pt-4 sm:pt-6">
+              <div className="space-y-3">
                 {userCommunities?.length === 0 ? (
-                  <div className="text-center py-12 px-4 border-2 border-dashed border-white/5 rounded-2xl">
-                    <p className="text-muted-foreground italic mb-4">You haven&apos;t joined any ecosystems.</p>
+                  <div className="text-center py-8 px-4 border-2 border-dashed border-border rounded-2xl">
+                    <p className="text-muted-foreground italic mb-4 text-sm">
+                      You haven&apos;t joined any ecosystems.
+                    </p>
                     <Link href="/communities/all">
-                      <Button variant="outline" className="hero-button-outline">Explore Communities</Button>
+                      <Button variant="outline" className="w-full sm:w-auto">
+                        Explore Communities
+                      </Button>
                     </Link>
                   </div>
                 ) : (
                   userCommunities?.map((community) => (
                     <Link href="/communities" key={community.id} className="group block">
-                      <Card className="bg-white/5 hover:bg-white/10 transition-all duration-300 border-white/5 shadow-lg group-hover:shadow-primary/5 group-hover:-translate-y-1">
-                        <CardContent className="p-4">
-                          <p className="font-bold text-foreground group-hover:text-primary transition-colors text-sm">{community.community.name}</p>
-                          <p className="text-xs text-muted-foreground mt-1 line-clamp-1 italic">{community.community.description}</p>
+                      <Card className="bg-muted/30 hover:bg-muted/60 transition-all duration-300 border shadow-sm group-hover:-translate-y-0.5">
+                        <CardContent className="p-3 sm:p-4">
+                          <p className="font-bold text-sm text-foreground group-hover:text-primary transition-colors">
+                            {community.community.name}
+                          </p>
+                          <p className="text-xs text-muted-foreground mt-1 line-clamp-1 italic">
+                            {community.community.description}
+                          </p>
                         </CardContent>
                       </Card>
                     </Link>
@@ -207,6 +243,7 @@ export default function DashboardPage() {
             </CardContent>
           </Card>
         </MotionDiv>
+
       </div>
     </div>
   );

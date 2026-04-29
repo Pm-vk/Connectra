@@ -8,7 +8,7 @@ export default function CommunitiesLayout({
 }) {
   return (
     <div className="page-wrapper">
-      <div className="flex items-start justify-between">
+      <div className="flex flex-col sm:flex-row items-start justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Communities</h1>
           <p className="text-muted-foreground">

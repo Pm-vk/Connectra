@@ -17,56 +17,56 @@ export default function Header({ isPro }: { isPro: boolean }) {
       <div className="layout-container w-full max-w-7xl bg-background/80 backdrop-blur-xl border border-border rounded-2xl px-6 shadow-sm flex items-center justify-between">
         <div className="flex items-center gap-10">
           <Link href="/" className="group flex items-center gap-2.5 transition-all hover:scale-105 active:scale-95">
-            <div className="size-9 bg-primary/20 rounded-xl flex items-center justify-center border border-primary/30 shadow-lg shadow-primary/10">
+            <div className="size-9 shrink-0 bg-primary/20 rounded-xl flex items-center justify-center border border-primary/30 shadow-lg shadow-primary/10">
               <SparklesIcon className="size-5 text-primary" />
             </div>
-            <span className="font-heading text-2xl font-black tracking-tighter gradient-text">
+            <span className="font-heading text-xl sm:text-2xl font-black tracking-tighter gradient-text hidden xs:inline-block">
               Connectra
             </span>
           </Link>
 
           {isSignedIn && (
-            <nav className="hidden lg:flex items-center gap-2">
+            <nav className="flex items-center gap-1 sm:gap-2 absolute left-1/2 -translate-x-1/2 lg:static lg:translate-x-0">
               <Link href="/dashboard">
                 <Button 
                   variant="ghost" 
                   size="sm" 
-                  className={`h-9 px-4 rounded-lg font-bold transition-all ${
+                  className={`h-9 px-2 sm:px-4 rounded-lg font-bold transition-all ${
                     pathname === "/dashboard" 
                     ? "bg-primary text-primary-foreground shadow-lg shadow-primary/10" 
                     : "text-muted-foreground hover:text-foreground hover:bg-muted"
                   }`}
                 >
-                  <LayoutDashboardIcon className="size-4 mr-2" />
-                  Dashboard
+                  <LayoutDashboardIcon className="size-4 sm:mr-2" />
+                  <span className="hidden sm:inline">Dashboard</span>
                 </Button>
               </Link>
               <Link href="/communities">
                 <Button 
                   variant="ghost" 
                   size="sm" 
-                  className={`h-9 px-4 rounded-lg font-bold transition-all ${
+                  className={`h-9 px-2 sm:px-4 rounded-lg font-bold transition-all ${
                     pathname.startsWith("/communities") 
                     ? "bg-primary text-primary-foreground shadow-lg shadow-primary/10" 
                     : "text-muted-foreground hover:text-foreground hover:bg-muted"
                   }`}
                 >
-                  <UsersIcon className="size-4 mr-2" />
-                  Communities
+                  <UsersIcon className="size-4 sm:mr-2" />
+                  <span className="hidden sm:inline">Communities</span>
                 </Button>
               </Link>
               <Link href="/chat">
                 <Button 
                   variant="ghost" 
                   size="sm" 
-                  className={`h-9 px-4 rounded-lg font-bold transition-all ${
+                  className={`h-9 px-2 sm:px-4 rounded-lg font-bold transition-all ${
                     pathname.startsWith("/chat") 
                     ? "bg-primary text-primary-foreground shadow-lg shadow-primary/10" 
                     : "text-muted-foreground hover:text-foreground hover:bg-muted"
                   }`}
                 >
-                  <MessageCircleIcon className="size-4 mr-2" />
-                  Chat
+                  <MessageCircleIcon className="size-4 sm:mr-2" />
+                  <span className="hidden sm:inline">Chat</span>
                 </Button>
               </Link>
             </nav>
@@ -99,14 +99,14 @@ export default function Header({ isPro }: { isPro: boolean }) {
               />
             </div>
           ) : (
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-1 sm:gap-3">
               <Link href="/sign-in">
-                <Button variant="ghost" size="sm" className="font-bold text-muted-foreground hover:text-foreground h-9 px-5">
+                <Button variant="ghost" size="sm" className="font-bold text-muted-foreground hover:text-foreground h-9 px-2 sm:px-5 text-xs sm:text-sm">
                   Log in
                 </Button>
               </Link>
               <Link href="/sign-up">
-                <Button size="sm" className="hero-button-primary bg-primary text-primary-foreground font-black h-9 px-6 rounded-xl shadow-xl shadow-primary/10 transition-all hover:scale-105 active:scale-95 leading-none">
+                <Button size="sm" className="hero-button-primary bg-primary text-primary-foreground font-black h-9 px-3 sm:px-6 rounded-xl shadow-xl shadow-primary/10 transition-all hover:scale-105 active:scale-95 leading-none text-xs sm:text-sm">
                   Get Started
                 </Button>
               </Link>
