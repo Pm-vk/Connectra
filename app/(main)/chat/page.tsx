@@ -1,132 +1,155 @@
 "use client";
-
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { UserAvatar } from "@/components/ui/user-avatar";
-import { useMatches } from "@/hooks/use-ai-partner";
-import { MessageCircleIcon, SparklesIcon, UsersIcon } from "lucide-react";
-import Link from "next/link";
-import { MotionDiv } from "@/components/ui/motion-div";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { UserAvatar } from "@/components/ui/user-avatar";
+import { useAcceptMatch, useMatches } from "@/hooks/use-ai-partner";
+import { useCurrentUser } from "@/hooks/use-users";
+import { useRouter } from "next/navigation";
 
 export default function ChatPage() {
-  const { data: matches, isLoading } = useMatches();
+  const {
+    data: matches,
+    isLoading: isLoadingMatches,
+    error: errorMatches,
+  } = useMatches();
 
-  const activeMatches = matches?.filter(m => m.status === "accepted") || [];
-  const pendingMatches = matches?.filter(m => m.status === "pending") || [];
+  const { data: user } = useCurrentUser();
+  const isPro = user?.isPro;
 
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-[60vh]">
-        <div className="animate-pulse text-primary flex items-center gap-2">
-          <MessageCircleIcon className="animate-bounce" />
-          Opening secure channels...
-        </div>
-      </div>
-    );
+  const router = useRouter();
+
+  const acceptMatchMutation = useAcceptMatch();
+
+  if (isLoadingMatches) return <div>Loading...</div>;
+  if (errorMatches) return <div>Error: {errorMatches.message}</div>;
+
+  const acceptedMatches = matches?.filter(
+    (match) => match.status === "accepted"
+  );
+  const pendingMatches = matches?.filter((match) => match.status === "pending");
+
+  let pendingMatchesToShow = [];
+  if (!isPro) {
+    pendingMatchesToShow = pendingMatches?.slice(0, 1) || [];
+  } else {
+    pendingMatchesToShow = pendingMatches || [];
   }
 
+  if (acceptMatchMutation.isError)
+    return <div>Error: {acceptMatchMutation.error.message}</div>;
+
   return (
-    <div className="page-wrapper max-w-6xl mx-auto px-4 space-y-10">
-      <MotionDiv 
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-      >
-        <h1 className="page-heading gradient-text text-4xl mb-2">My Conversations</h1>
-        <p className="text-muted-foreground text-lg">Synchronize with your learning network.</p>
-      </MotionDiv>
+    <div className="page-wrapper">
+      <h2 className="text-2xl font-semibold">Pending Matches</h2>
 
-      <div className="grid gap-8 md:grid-cols-2">
-        <MotionDiv 
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.1 }}
-          className="space-y-6"
-        >
-          <h2 className="text-2xl font-bold flex items-center gap-2 px-1">
-            <div className="p-2 bg-primary/10 rounded-lg">
-              <MessageCircleIcon className="size-5 text-primary" />
-            </div>
-            Active Connections
-          </h2>
-          {activeMatches.length === 0 ? (
-            <Card className="glass-card border-dashed border-white/10 shadow-none bg-transparent">
-              <CardContent className="p-10 text-center text-muted-foreground italic">
-                No active conversations yet. Find a partner in your communities!
-              </CardContent>
-            </Card>
-          ) : (
-            <div className="space-y-4">
-              {activeMatches.map((match) => (
-                <Link href={`/chat/${match.id}`} key={match.id} className="block group">
-                  <Card className="glass-card hover:bg-white/10 transition-all duration-300 border-white/5 shadow-xl group-hover:-translate-y-1 overflow-hidden">
-                    <CardHeader className="p-5">
-                      <div className="flex items-center gap-4">
-                        <UserAvatar 
-                          name={match.partner.name} 
-                          imageUrl={match.partner.imageUrl} 
-                          className="ring-2 ring-primary/20 group-hover:ring-primary/50 transition-all"
-                        />
-                        <div className="flex-1 min-w-0">
-                          <CardTitle className="text-lg group-hover:text-primary transition-colors">{match.partner.name}</CardTitle>
-                          <CardDescription className="text-xs font-medium text-primary/70">
-                            {match.community?.name}
-                          </CardDescription>
-                        </div>
-                      </div>
-                    </CardHeader>
-                  </Card>
-                </Link>
-              ))}
-            </div>
-          )}
-        </MotionDiv>
-
-        <MotionDiv 
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.2 }}
-          className="space-y-6"
-        >
-          <h2 className="text-2xl font-bold flex items-center gap-2 px-1">
-            <div className="p-2 bg-primary/10 rounded-lg">
-              <SparklesIcon className="size-5 text-primary" />
-            </div>
-            New Proposals
-          </h2>
-          {pendingMatches.length === 0 ? (
-            <Card className="glass-card border-dashed border-white/10 shadow-none bg-transparent">
-              <CardContent className="p-10 text-center text-muted-foreground italic">
-                No new matches to review right now.
-              </CardContent>
-            </Card>
-          ) : (
-            <div className="space-y-4">
-              {pendingMatches.map((match) => (
-                <Card key={match.id} className="glass-card border-white/5 shadow-xl overflow-hidden relative group">
-                  <div className="absolute top-0 right-0 p-3 opacity-10 group-hover:opacity-20 transition-opacity">
-                    <UsersIcon className="size-12" />
+      <div className="flex gap-4 overflow-x-scroll">
+        {pendingMatchesToShow?.map((match) => {
+          const partner = {
+            id: match.partner.id || "",
+            name: match.partner.name || "Partner",
+            imageUrl: match.partner.imageUrl ?? undefined,
+          };
+          return (
+            <Card
+              key={match.id}
+              className="flex flex-col max-h-[500px] max-w-[350px] min-w-[350px]"
+            >
+              <CardHeader className="shrink-0">
+                <div className="flex items-center gap-3 mb-2">
+                  <UserAvatar name={partner.name} imageUrl={partner.imageUrl} />
+                  <div className="flex-1 min-w-0">
+                    <CardTitle className="text-lg truncate">
+                      {partner.name}
+                    </CardTitle>
+                    {match.community && (
+                      <p className="text-sm text-muted-foreground mt-1 truncate">
+                        {match.community.name}
+                      </p>
+                    )}
                   </div>
-                  <CardHeader className="p-5">
-                    <div className="flex items-center justify-between gap-4">
-                      <div className="flex items-center gap-4 flex-1 min-w-0">
-                        <UserAvatar name={match.partner.name} imageUrl={match.partner.imageUrl} />
-                        <div className="min-w-0">
-                          <CardTitle className="text-lg">{match.partner.name}</CardTitle>
-                          <CardDescription className="text-xs line-clamp-1">
-                            <span className="font-bold text-primary/70">GOAL:</span> {match.partnerGoals?.map(g => g.title).join(", ")}
-                          </CardDescription>
-                        </div>
+                </div>
+              </CardHeader>
+              <CardContent className="flex flex-col flex-1 space-y-2 min-h-0 overflow-hidden">
+                <div className="flex-1 space-y-2 overflow-y-auto pr-1">
+                  {match.partnerGoals && match.partnerGoals.length > 0 && (
+                    <div>
+                      <p className="text-xs font-medium text-muted-foreground mb-2">
+                        Their Learning Goals:
+                      </p>
+                      <div className="space-y-2">
+                        {match.partnerGoals.map((g) => (
+                          <Badge
+                            key={g.id}
+                            variant="secondary"
+                            className="text-xs"
+                          >
+                            {g.title}
+                          </Badge>
+                        ))}
                       </div>
-                      <Link href={`/chat/${match.id}`}>
-                        <Button className="hero-button-primary bg-primary text-black font-bold h-9 px-6 text-xs shrink-0">Review</Button>
-                      </Link>
                     </div>
-                  </CardHeader>
-                </Card>
-              ))}
-            </div>
-          )}
-        </MotionDiv>
+                  )}
+                </div>
+                <Button
+                  className="w-full shrink-0 mt-2"
+                  onClick={() => acceptMatchMutation.mutate(match.id)}
+                  disabled={acceptMatchMutation.isPending}
+                >
+                  {acceptMatchMutation.isPending
+                    ? "Accepting..."
+                    : "Accept & Start Chatting"}
+                </Button>
+              </CardContent>
+            </Card>
+          );
+        })}
+      </div>
+
+      <h2 className="text-2xl font-semibold">Active Chats</h2>
+      <div className="flex gap-4 overflow-x-scroll flex-col">
+        {acceptedMatches?.map((match) => {
+          const partner = {
+            id: match.partner.id || "",
+            name: match.partner.name || "Partner",
+            imageUrl: match.partner.imageUrl ?? undefined,
+          };
+          return (
+            <Card
+              key={match.id}
+              className="flex w-full cursor-pointer hover:bg-accent transition-colors duration-200"
+              onClick={() => router.push(`/chat/${match.id}`)}
+            >
+              <CardContent className="flex items-center gap-4 p-4">
+                <UserAvatar name={partner.name} imageUrl={partner.imageUrl} />
+                <div className="flex-1">
+                  <CardTitle className="text-lg truncate font-semibold">
+                    {match.partner.name}
+                  </CardTitle>
+                  {match.community && (
+                    <p className="text-sm text-muted-foreground truncate font-medium">
+                      {match.community.name}
+                    </p>
+                  )}
+                  <div className="flex flex-wrap gap-2 mt-1">
+                    {match.userGoals && (
+                      <span className="text-xs text-muted-foreground">
+                        Your goals:{" "}
+                        {match.userGoals.map((g) => g.title).join(", ")}
+                      </span>
+                    )}
+                    {match.partnerGoals && match.partnerGoals.length > 0 && (
+                      <span className="text-xs text-muted-foreground">
+                        Their goals:{" "}
+                        {match.partnerGoals.map((g) => g.title).join(", ")}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          );
+        })}
       </div>
     </div>
   );

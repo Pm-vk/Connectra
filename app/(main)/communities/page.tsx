@@ -1,5 +1,7 @@
 "use client";
 
+import { Badge } from "@/components/ui/badge";
+
 import AddLearningGoal from "@/components/communities/add-learning-goal";
 import AIMatching from "@/components/communities/ai-matching";
 import { Button } from "@/components/ui/button";
@@ -21,6 +23,7 @@ export default function CommunitiesPage() {
   const [selectedCommunity, setSelectedCommunity] = useState<string | null>(
     null
   );
+  const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const {
     data: communities,
     isLoading: isLoadingCommunities,
@@ -46,6 +49,11 @@ export default function CommunitiesPage() {
 
   const showLockIcon = numberOfCommunities >= 3 && !isPro;
 
+  const allTags = Array.from(new Set(communityGoals?.flatMap((g) => g.tags || []) || []));
+  const filteredGoals = selectedTag 
+    ? communityGoals?.filter((g) => g.tags?.includes(selectedTag)) 
+    : communityGoals;
+
   return (
     <div className="page-wrapper max-w-7xl mx-auto px-4 space-y-10">
       <MotionDiv 
@@ -63,8 +71,8 @@ export default function CommunitiesPage() {
           transition={{ delay: 0.1 }}
           className="lg:col-span-1"
         >
-          <Card className="glass-card border-white/5 shadow-2xl h-fit sticky top-24">
-            <CardHeader className="border-b border-white/5">
+          <Card className="border shadow-lg h-fit sticky top-24 bg-card">
+            <CardHeader className="border-b">
               <CardTitle className="flex items-center gap-2 text-xl">
                 {showLockIcon && (
                   <LockIcon className="size-4 text-primary" />
@@ -79,8 +87,8 @@ export default function CommunitiesPage() {
                   key={c.community.id}
                   className={`w-full justify-start h-12 transition-all duration-300 font-semibold ${
                     selectedCommunity === c.community.id 
-                    ? "bg-primary text-black shadow-lg shadow-primary/20 scale-[1.02]" 
-                    : "bg-white/5 hover:bg-white/10 text-foreground border-white/5"
+                    ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20 scale-[1.02]" 
+                    : "bg-muted/50 hover:bg-muted text-foreground border-transparent"
                   }`}
                   onClick={() => {
                     setSelectedCommunity(c.community.id);
@@ -100,9 +108,9 @@ export default function CommunitiesPage() {
           transition={{ delay: 0.2 }}
           className="lg:col-span-2"
         >
-          <Card className="glass-card border-white/5 shadow-2xl h-full flex flex-col">
-            <CardHeader className="border-b border-white/5 pb-2">
-              <div className="flex flex-wrap gap-3 mb-6 p-1 bg-white/5 rounded-xl w-fit">
+          <Card className="border shadow-lg h-full flex flex-col bg-card">
+            <CardHeader className="border-b pb-2">
+              <div className="flex flex-wrap gap-3 mb-6 p-1 bg-muted/50 rounded-xl w-fit">
                 <Button
                   onClick={() => setActiveTab("goals")}
                   variant="ghost"
@@ -142,19 +150,53 @@ export default function CommunitiesPage() {
             <CardContent className="pt-8 flex-1">
               {activeTab === "goals" ? (
                 <div className="space-y-4">
-                  {communityGoals?.map((c) => (
+                  {allTags.length > 0 && (
+                    <div className="flex flex-wrap gap-2 mb-6">
+                      <Button
+                        variant={selectedTag === null ? "default" : "outline"}
+                        size="sm"
+                        className="h-7 text-xs rounded-full"
+                        onClick={() => setSelectedTag(null)}
+                      >
+                        All
+                      </Button>
+                      {allTags.map((tag) => (
+                        <Button
+                          key={tag}
+                          variant={selectedTag === tag ? "default" : "outline"}
+                          size="sm"
+                          className="h-7 text-xs rounded-full"
+                          onClick={() => setSelectedTag(tag === selectedTag ? null : tag)}
+                        >
+                          {tag}
+                        </Button>
+                      ))}
+                    </div>
+                  )}
+                  {filteredGoals?.map((c) => (
                     <MotionDiv
                       key={c.id}
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                     >
-                      <Card className="bg-white/5 border-white/5 hover:bg-white/10 transition-all duration-300 shadow-lg group">
+                      <Card className="bg-card border hover:bg-muted/50 transition-all duration-300 shadow-sm group relative">
                         <CardHeader className="p-5">
-                          <CardTitle className="text-lg group-hover:text-primary transition-colors flex items-center gap-3">
-                            <PlusIcon className="size-4 text-primary/50" />
-                            {c.title}
-                          </CardTitle>
+                          <div className="flex justify-between items-start">
+                            <CardTitle className="text-lg group-hover:text-primary transition-colors flex items-center gap-3">
+                              <PlusIcon className="size-4 text-primary/50" />
+                              {c.title}
+                            </CardTitle>
+                          </div>
                           <CardDescription className="text-sm italic">{c.description || "No description provided."}</CardDescription>
+                          {c.tags && c.tags.length > 0 && (
+                            <div className="flex flex-wrap gap-2 mt-3">
+                              {c.tags.map((tag: string) => (
+                                <Badge key={tag} variant="secondary" className="text-[10px] bg-primary/10 text-primary border-primary/20">
+                                  {tag}
+                                </Badge>
+                              ))}
+                            </div>
+                          )}
                         </CardHeader>
                       </Card>
                     </MotionDiv>

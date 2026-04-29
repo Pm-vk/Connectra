@@ -2,6 +2,8 @@ import { db } from "@/db";
 import { conversations, messages } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
+import { zValidator } from "@hono/zod-validator";
+import { z } from "zod";
 import { authMiddleware } from "./middleware/auth-middleware";
 import { generateAISummaries, getLatestConversationSummary } from "@/lib/ai";
 
@@ -21,8 +23,11 @@ const conversationsApp = new Hono<{ Variables: Variables }>()
 
     return c.json(conversationMessages);
   })
-  .post("/:conversationId/messages", async (c) => {
-    const conversationId = c.req.param("conversationId");
+  .post(
+    "/:conversationId/messages",
+    zValidator("json", z.object({ content: z.string() })),
+    async (c) => {
+      const conversationId = c.req.param("conversationId");
     const user = c.get("user");
 
     const { content } = await c.req.json();

@@ -145,7 +145,7 @@ export default function DashboardPage() {
                           <div className="flex items-center gap-4">
                             <UserAvatar
                               name={match.partner.name}
-                              imageUrl={match.partner.imageUrl}
+                              imageUrl={match.partner.imageUrl || undefined}
                               size="default"
                               className="ring-2 ring-primary/20 ring-offset-2 ring-offset-background group-hover:ring-primary/50 transition-all"
                             />

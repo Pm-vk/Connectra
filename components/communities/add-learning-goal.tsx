@@ -8,7 +8,8 @@ import { Textarea } from "../ui/textarea";
 import { client } from "@/lib/api-client";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { LockIcon } from "lucide-react";
+import { LockIcon, XIcon, TagIcon } from "lucide-react";
+import { Badge } from "../ui/badge";
 
 export default function AddLearningGoal({
   selectedCommunityId,
@@ -19,7 +20,24 @@ export default function AddLearningGoal({
 }) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [tags, setTags] = useState<string[]>([]);
+  const [tagInput, setTagInput] = useState("");
   const [loading, setLoading] = useState(false);
+
+  const handleAddTag = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter" || e.key === ",") {
+      e.preventDefault();
+      const newTag = tagInput.trim().toLowerCase();
+      if (newTag && !tags.includes(newTag)) {
+        setTags([...tags, newTag]);
+      }
+      setTagInput("");
+    }
+  };
+
+  const removeTag = (tagToRemove: string) => {
+    setTags(tags.filter(tag => tag !== tagToRemove));
+  };
   const queryClient = useQueryClient();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -33,7 +51,7 @@ export default function AddLearningGoal({
           title,
           description,
           communityId: selectedCommunityId,
-          tags: [],
+          tags,
         },
       });
 
@@ -41,6 +59,7 @@ export default function AddLearningGoal({
         toast.success("Learning goal added!");
         setTitle("");
         setDescription("");
+        setTags([]);
         queryClient.invalidateQueries({ queryKey: ["communityGoals", selectedCommunityId] });
       }
     } catch (error) {
@@ -72,6 +91,29 @@ export default function AddLearningGoal({
             onChange={(e) => setDescription(e.target.value)}
             disabled={loading || showLockIcon}
           />
+          <div className="space-y-2">
+            <div className="relative">
+              <TagIcon className="absolute left-3 top-2.5 size-4 text-muted-foreground" />
+              <Input
+                placeholder="Add tags (press Enter or comma)"
+                className="pl-9"
+                value={tagInput}
+                onChange={(e) => setTagInput(e.target.value)}
+                onKeyDown={handleAddTag}
+                disabled={loading || showLockIcon}
+              />
+            </div>
+            {tags.length > 0 && (
+              <div className="flex flex-wrap gap-2 mt-2">
+                {tags.map((tag) => (
+                  <Badge key={tag} variant="secondary" className="flex items-center gap-1">
+                    {tag}
+                    <XIcon className="size-3 cursor-pointer hover:text-destructive transition-colors" onClick={() => removeTag(tag)} />
+                  </Badge>
+                ))}
+              </div>
+            )}
+          </div>
           <Button type="submit" disabled={loading || !title || showLockIcon} className="w-full">
             {loading ? "Adding..." : "Add Goal"}
           </Button>

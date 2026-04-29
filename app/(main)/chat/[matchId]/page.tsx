@@ -9,13 +9,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useState, useRef, useEffect } from "react";
 import { toast } from "sonner";
-import { ArrowLeftIcon, SendIcon, SparklesIcon } from "lucide-react";
+import { ArrowLeftIcon, SendIcon, SparklesIcon, MessageCircleIcon, FileTextIcon, XIcon, Loader2Icon } from "lucide-react";
 import Link from "next/link";
 import { MotionDiv } from "@/components/ui/motion-div";
 
 export default function ConversationPage() {
   const { matchId } = useParams() as { matchId: string };
   const [message, setMessage] = useState("");
+  const [showSummary, setShowSummary] = useState(false);
   const queryClient = useQueryClient();
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -75,11 +76,57 @@ export default function ConversationPage() {
     },
   });
 
+  const { data: summary, isLoading: isLoadingSummary } = useQuery({
+    queryKey: ["summary", conversation?.id],
+    queryFn: async () => {
+      const res = await client.api.conversations[":conversationId"].summary.$get({
+        param: { conversationId: conversation!.id },
+      });
+      if (!res.ok) throw new Error("Failed to fetch summary");
+      return res.json();
+    },
+    enabled: !!conversation?.id && showSummary,
+  });
+
+  const generateSummaryMutation = useMutation({
+    mutationFn: async () => {
+      const res = await client.api.conversations[":conversationId"].summarize.$post({
+        param: { conversationId: conversation!.id },
+      });
+      if (!res.ok) throw new Error("Failed to generate summary");
+      return res.json();
+    },
+    onSuccess: () => {
+      toast.success("Summary generated!");
+      queryClient.invalidateQueries({ queryKey: ["summary", conversation?.id] });
+    },
+    onError: () => toast.error("Failed to generate summary"),
+  });
+
+  const prevMessagesRef = useRef<any[]>([]);
+
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
-  }, [messages]);
+    
+    // Check for new messages to show toast notification
+    if (messages && prevMessagesRef.current && messages.length > prevMessagesRef.current.length) {
+      // Only toast if we already had messages (not initial load)
+      if (prevMessagesRef.current.length > 0) {
+        const newMessages = messages.slice(prevMessagesRef.current.length);
+        const latestMsg = newMessages[newMessages.length - 1];
+        
+        if (latestMsg && latestMsg.senderId !== conversation?.currentUserId) {
+          toast(`New pulse from ${conversation?.otherUser?.name}`, {
+            description: latestMsg.content.length > 50 ? latestMsg.content.substring(0, 50) + "..." : latestMsg.content,
+            icon: <MessageCircleIcon className="size-4 text-primary" />
+          });
+        }
+      }
+    }
+    prevMessagesRef.current = messages || [];
+  }, [messages, conversation?.currentUserId, conversation?.otherUser?.name]);
 
   if (isLoadingConv) {
     return (
@@ -106,7 +153,7 @@ export default function ConversationPage() {
       <MotionDiv 
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="mb-6 flex items-center gap-4 bg-white/5 p-3 rounded-2xl border border-white/5 shadow-lg backdrop-blur-md"
+        className="mb-6 flex items-center gap-4 bg-card p-3 rounded-2xl border shadow-sm backdrop-blur-md"
       >
         <Link href="/chat">
           <Button variant="ghost" size="icon" className="hover:bg-primary/10 hover:text-primary transition-colors">
@@ -125,12 +172,21 @@ export default function ConversationPage() {
             <p className="text-[10px] uppercase font-black tracking-widest text-muted-foreground">{conversation?.status}</p>
           </div>
         </div>
-        <div className="hidden sm:block">
+        <div className="hidden sm:flex items-center gap-2">
+           <Button 
+             variant="outline" 
+             size="sm" 
+             className="hero-button-outline border-primary/20 text-xs h-8 px-4 hover:bg-primary/10 transition-colors"
+             onClick={() => setShowSummary(!showSummary)}
+           >
+             <FileTextIcon className="size-3 mr-2" />
+             AI Summary
+           </Button>
            <Button variant="outline" size="sm" className="hero-button-outline text-xs h-8 px-4">Schedule Call</Button>
         </div>
       </MotionDiv>
 
-      <Card className="flex-1 overflow-hidden flex flex-col glass-card border-white/5 shadow-2xl relative">
+      <Card className="flex-1 overflow-hidden flex flex-col border shadow-lg relative bg-card">
         <CardContent 
           className="flex-1 overflow-y-auto p-6 space-y-6 scrollbar-thin scrollbar-thumb-primary/20 scrollbar-track-transparent mt-2" 
           ref={scrollRef}
@@ -177,10 +233,10 @@ export default function ConversationPage() {
                 transition={{ delay: idx * 0.05 }}
                 className={`flex ${isMe ? "justify-end" : "justify-start"}`}
               >
-                <div className={`group relative max-w-[85%] p-4 rounded-2xl text-sm leading-relaxed shadow-lg ${
+                <div className={`group relative max-w-[85%] p-4 rounded-2xl text-sm leading-relaxed shadow-sm ${
                   isMe 
-                  ? "bg-primary text-black font-medium rounded-tr-none shadow-primary/10" 
-                  : "bg-white/10 text-foreground rounded-tl-none border border-white/5"
+                  ? "bg-primary text-primary-foreground font-medium rounded-tr-none" 
+                  : "bg-muted text-foreground rounded-tl-none border"
                 }`}>
                   {msg.content}
                   <span className={`absolute bottom-[-18px] text-[10px] text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity ${isMe ? "right-0" : "left-0"}`}>
@@ -193,25 +249,95 @@ export default function ConversationPage() {
         </CardContent>
 
         {isAccepted && (
-          <CardFooter className="p-6 border-t border-white/5 bg-white/2 backdrop-blur-xl">
+          <CardFooter className="p-6 border-t bg-card/50 backdrop-blur-xl">
             <form onSubmit={handleSend} className="flex w-full gap-3">
               <Input
                 placeholder="Synchronize thoughts..."
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 disabled={sendMessageMutation.isPending}
-                className="bg-white/5 border-white/10 h-12 rounded-xl focus:ring-primary/50"
+                className="bg-background border-input h-12 rounded-xl focus:ring-primary/50"
               />
               <Button 
                 type="submit" 
                 size="icon" 
                 disabled={!message.trim() || sendMessageMutation.isPending}
-                className="h-12 w-12 bg-primary text-black hover:scale-105 transition-transform shrink-0"
+                className="h-12 w-12 bg-primary text-primary-foreground hover:scale-105 transition-transform shrink-0"
               >
                 <SendIcon className="size-5" />
               </Button>
             </form>
           </CardFooter>
+        )}
+
+        {showSummary && (
+          <MotionDiv
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            className="absolute right-0 top-0 bottom-0 w-80 bg-card/95 backdrop-blur-3xl border-l p-6 flex flex-col shadow-2xl z-10"
+          >
+            <div className="flex justify-between items-center mb-6">
+              <h3 className="font-bold text-lg flex items-center gap-2"><SparklesIcon className="size-4 text-primary" /> AI Summary</h3>
+              <Button variant="ghost" size="icon" className="size-6 hover:bg-muted" onClick={() => setShowSummary(false)}>
+                <XIcon className="size-4" />
+              </Button>
+            </div>
+            
+            <div className="flex-1 overflow-y-auto space-y-6 text-sm pr-2 scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent">
+              {isLoadingSummary ? (
+                <div className="flex items-center justify-center h-full"><Loader2Icon className="size-6 animate-spin text-primary/50" /></div>
+              ) : summary ? (
+                <>
+                  <div className="space-y-2">
+                    <p className="text-muted-foreground leading-relaxed">{summary.summary}</p>
+                  </div>
+                  {summary.keyPoints?.length > 0 && (
+                    <div className="space-y-2">
+                      <h4 className="font-semibold text-primary text-xs uppercase tracking-wider">Key Insights</h4>
+                      <ul className="space-y-2">
+                        {summary.keyPoints.map((pt: string, i: number) => (
+                          <li key={i} className="flex gap-2 text-muted-foreground"><div className="size-1.5 rounded-full bg-primary/50 mt-1.5 shrink-0"/> {pt}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  {summary.actionItems?.length > 0 && (
+                    <div className="space-y-2">
+                      <h4 className="font-semibold text-orange-400 text-xs uppercase tracking-wider">Action Items</h4>
+                      <ul className="space-y-2">
+                        {summary.actionItems.map((pt: string, i: number) => (
+                          <li key={i} className="flex gap-2 text-muted-foreground"><div className="size-1.5 rounded-full bg-orange-400/50 mt-1.5 shrink-0"/> {pt}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  {summary.nextSteps?.length > 0 && (
+                    <div className="space-y-2">
+                      <h4 className="font-semibold text-green-400 text-xs uppercase tracking-wider">Next Steps</h4>
+                      <ul className="space-y-2">
+                        {summary.nextSteps.map((pt: string, i: number) => (
+                          <li key={i} className="flex gap-2 text-muted-foreground"><div className="size-1.5 rounded-full bg-green-400/50 mt-1.5 shrink-0"/> {pt}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="flex flex-col items-center justify-center h-full space-y-4 text-center opacity-50">
+                   <FileTextIcon className="size-12" />
+                   <p>No summary generated yet.</p>
+                </div>
+              )}
+            </div>
+
+            <Button 
+              className="w-full mt-4 bg-primary/10 text-primary hover:bg-primary/20 border border-primary/20 font-bold" 
+              onClick={() => generateSummaryMutation.mutate()}
+              disabled={generateSummaryMutation.isPending}
+            >
+              {generateSummaryMutation.isPending ? "Analyzing..." : "Generate New Summary"}
+            </Button>
+          </MotionDiv>
         )}
       </Card>
     </div>

@@ -14,7 +14,7 @@ export default function Header({ isPro }: { isPro: boolean }) {
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 flex justify-center p-4 h-20 transition-all duration-300">
-      <div className="layout-container w-full max-w-7xl bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl px-6 shadow-2xl flex items-center justify-between">
+      <div className="layout-container w-full max-w-7xl bg-background/80 backdrop-blur-xl border border-border rounded-2xl px-6 shadow-sm flex items-center justify-between">
         <div className="flex items-center gap-10">
           <Link href="/" className="group flex items-center gap-2.5 transition-all hover:scale-105 active:scale-95">
             <div className="size-9 bg-primary/20 rounded-xl flex items-center justify-center border border-primary/30 shadow-lg shadow-primary/10">
@@ -33,8 +33,8 @@ export default function Header({ isPro }: { isPro: boolean }) {
                   size="sm" 
                   className={`h-9 px-4 rounded-lg font-bold transition-all ${
                     pathname === "/dashboard" 
-                    ? "bg-primary text-black shadow-lg shadow-primary/10" 
-                    : "text-muted-foreground hover:text-foreground hover:bg-white/5"
+                    ? "bg-primary text-primary-foreground shadow-lg shadow-primary/10" 
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted"
                   }`}
                 >
                   <LayoutDashboardIcon className="size-4 mr-2" />
@@ -47,8 +47,8 @@ export default function Header({ isPro }: { isPro: boolean }) {
                   size="sm" 
                   className={`h-9 px-4 rounded-lg font-bold transition-all ${
                     pathname.startsWith("/communities") 
-                    ? "bg-primary text-black shadow-lg shadow-primary/10" 
-                    : "text-muted-foreground hover:text-foreground hover:bg-white/5"
+                    ? "bg-primary text-primary-foreground shadow-lg shadow-primary/10" 
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted"
                   }`}
                 >
                   <UsersIcon className="size-4 mr-2" />
@@ -61,8 +61,8 @@ export default function Header({ isPro }: { isPro: boolean }) {
                   size="sm" 
                   className={`h-9 px-4 rounded-lg font-bold transition-all ${
                     pathname.startsWith("/chat") 
-                    ? "bg-primary text-black shadow-lg shadow-primary/10" 
-                    : "text-muted-foreground hover:text-foreground hover:bg-white/5"
+                    ? "bg-primary text-primary-foreground shadow-lg shadow-primary/10" 
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted"
                   }`}
                 >
                   <MessageCircleIcon className="size-4 mr-2" />
@@ -84,7 +84,7 @@ export default function Header({ isPro }: { isPro: boolean }) {
                   </Badge>
                 ) : (
                   <Link href="/">
-                    <Badge variant="secondary" className="h-7 px-3 bg-white/5 text-muted-foreground border-white/10 hover:bg-white/10 transition-colors text-[10px] font-black uppercase tracking-widest">
+                    <Badge variant="secondary" className="h-7 px-3 bg-muted text-muted-foreground border-border hover:bg-muted/80 transition-colors text-[10px] font-black uppercase tracking-widest">
                       Free Tier
                     </Badge>
                   </Link>
@@ -106,7 +106,7 @@ export default function Header({ isPro }: { isPro: boolean }) {
                 </Button>
               </Link>
               <Link href="/sign-up">
-                <Button size="sm" className="hero-button-primary bg-primary text-black font-black h-9 px-6 rounded-xl shadow-xl shadow-primary/10 transition-all hover:scale-105 active:scale-95 leading-none">
+                <Button size="sm" className="hero-button-primary bg-primary text-primary-foreground font-black h-9 px-6 rounded-xl shadow-xl shadow-primary/10 transition-all hover:scale-105 active:scale-95 leading-none">
                   Get Started
                 </Button>
               </Link>

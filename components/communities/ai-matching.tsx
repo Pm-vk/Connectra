@@ -16,8 +16,12 @@ export default function AIMatching({
 
   const handleFindAIPartners = async () => {
     try {
-      await aiPartnerMutation.mutateAsync(selectedCommunityId);
-      toast.success("AI partners found successfully");
+      const result = await aiPartnerMutation.mutateAsync(selectedCommunityId);
+      if (result.matched > 0) {
+        toast.success(`Successfully found ${result.matched} compatible partner(s)!`);
+      } else {
+        toast.info("No new compatible partners found right now.");
+      }
     } catch (error) {
       console.error("Error finding ai partners", error);
       toast.error("Failed to find ai partners");

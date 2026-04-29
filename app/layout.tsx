@@ -13,7 +13,7 @@ const outfitFont = Outfit({
 });
 
 export const metadata: Metadata = {
-  title: "Meetsy",
+  title: "Connectra",
   description:
     "Meetsy is a ai learning platform to connect with other learners in the community",
 };
@@ -25,7 +25,7 @@ export default function RootLayout({
 }>) {
   return (
     <ClerkProvider>
-      <html lang="en">
+      <html lang="en" suppressHydrationWarning>
         <body className={`${outfitFont.className} antialiased min-h-screen flex flex-col`}>
           <QueryProvider>
             <Toaster position="top-center" richColors />
@@ -35,7 +35,6 @@ export default function RootLayout({
             </main>
             <Footer />
           </QueryProvider>
-          <Toaster />
         </body>
       </html>
     </ClerkProvider>

@@ -137,11 +137,28 @@ export const createMatch = async (
   user2Id: string,
   communityId: string
 ) => {
+  const [sortedUser1Id, sortedUser2Id] = [user1Id, user2Id].sort();
+
+  const existingMatch = await db
+    .select()
+    .from(matches)
+    .where(
+      and(
+        eq(matches.communityId, communityId),
+        eq(matches.user1Id, sortedUser1Id),
+        eq(matches.user2Id, sortedUser2Id)
+      )
+    );
+
+  if (existingMatch.length > 0) {
+    return existingMatch[0];
+  }
+
   const [match] = await db
     .insert(matches)
     .values({
-      user1Id,
-      user2Id,
+      user1Id: sortedUser1Id,
+      user2Id: sortedUser2Id,
       communityId,
       status: "pending",
     })
